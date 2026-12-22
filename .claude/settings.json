@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "cpp-skills": {
+      "source": {
+        "source": "github",
+        "repo": "andrian-maksym-balaichuk-dev/cpp-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "cpp-skills@cpp-skills": true
+  }
+}
