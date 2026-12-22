@@ -1,22 +1,18 @@
-# function_wrapper
+![function_wrapper — generic programming](cover.svg)
 
-**A header-only C++ library for type-erased callables with multiple declared signatures.**
+**One callable, multiple signatures.** Store an overloaded function object or generic lambda in a single type-erased C++17 wrapper. Select a declared signature at compile time, with explicit control over ownership and storage.
 
-`fw::function_wrapper` stores one callable and exposes it through any number of declared call signatures — with deterministic, library-defined dispatch. Declared signatures may be either `R(Args...)` or `R(Args...) noexcept`. Owning wrappers use `fw::policy::default_policy` when no policy is specified, and still accept an explicit leading policy such as `fw::policy::sbo<48>` when you want custom SBO sizing. `fw::move_only_function_wrapper` provides the same dispatch model for move-only callables, and `fw::function_ref` adds a zero-allocation non-owning callable view.
+[Quick start](#quick-start) · [Install](#installation) · [Dispatch rules](#dispatch-policy) · [Benchmarks](#benchmarks)
 
-Minimum standard support is C++17 for the runtime library. C++20 and newer additionally enable the owning constexpr path for `fw::function_wrapper`, `fw::move_only_function_wrapper`, `fw::make_function_array`, `fw::make_move_only_function_array`, and `fw::static_function::to_function_wrapper()`.
+## Choose an ownership model
 
----
+| Type | Use it when |
+|---|---|
+| `fw::function_wrapper` | Copies of the wrapper should own their callable. |
+| `fw::move_only_function_wrapper` | The callable captures a move-only resource. |
+| `fw::function_ref` | The caller owns the target and it outlives every invocation. |
 
-## The Problem With `std::function`
-
-`std::function<R(Args...)>` models exactly one call signature. When a library needs to accept both `int` and `float` arguments, or both `std::string` and `std::string_view`, the usual options are:
-
-- Write separate overloaded functions — breaks composability, doubles storage.
-- Use a template parameter — impossible to store in a container or pass as a value.
-- Use `std::variant` of multiple `std::function` objects — verbose, awkward to call.
-
-None of these give you one callable value with multiple declared call surfaces.
+Use `std::function` for a single copyable signature. The wrapper below exposes two signatures through one stored lambda.
 
 ## The Solution
 
@@ -29,7 +25,7 @@ int   r1 = add(1, 2);     // dispatches to int(int, int)
 float r2 = add(1.f, 2.f); // dispatches to float(float, float)
 ```
 
-`fw::function_wrapper` selects the correct declared signature at compile time using a deterministic ranking policy. The stored callable is invoked through the chosen signature — no runtime branching, no ambiguity.
+`fw::function_wrapper` selects the correct declared signature at compile time using a deterministic ranking policy. The stored callable is invoked through the chosen signature.
 
 ---
 
@@ -71,7 +67,7 @@ float r2 = add(1.f, 2.f); // dispatches to float(float, float)
 
 int main()
 {
-        // Multi-signature numeric wrapper
+    // Multi-signature numeric wrapper
     fw::function_wrapper<int(int, int), float(float, float)> add =
         [](auto a, auto b) { return a + b; };
 
